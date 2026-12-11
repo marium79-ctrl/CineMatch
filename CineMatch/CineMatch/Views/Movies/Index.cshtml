@@ -1,0 +1,127 @@
+﻿@model List<CineMatch.Models.Movie>
+
+@{
+    ViewData["Title"] = "Movies";
+}
+
+<h1>Explore Movies</h1>
+<form asp-controller="Movies" asp-action="Search" method="get">
+    <input type="text"
+           id="searchInput"
+           name="query"
+           placeholder="Search movies..."
+           autocomplete="off" />
+
+    <div id="suggestions"></div>
+
+    <button type="submit">Search</button>
+</form>
+<h2>Browse by Category</h2>
+
+<form asp-controller="Movies" asp-action="Genre" method="get">
+
+    <select name="genreId">
+        <option value="">Select Category</option>
+
+        @foreach (var genre in ViewBag.Genres)
+        {
+            <option value="@genre.Id">@genre.Name</option>
+        }
+    </select>
+
+    <button type="submit">Filter</button>
+
+</form>
+<div class="movie-container">
+    <h2>Total Movies: @Model.Count</h2>
+    @foreach (var movie in Model)
+    {
+        <div class="movie-card">
+
+            @if (!string.IsNullOrEmpty(movie.PosterPath))
+            {
+                <img src="https://image.tmdb.org/t/p/w500/@movie.PosterPath"
+                     alt="@movie.Title" />
+            }
+
+            <h3>@movie.Title</h3>
+
+            <p>⭐ @movie.VoteAverage</p>
+
+            <p>@movie.Overview</p>
+
+        </div>
+        <script>
+                const searchInput = document.getElementById("searchInput");
+                const suggestions = document.getElementById("suggestions");
+
+                searchInput.addEventListener("input", async function () {
+                    const query = searchInput.value.trim();
+
+                    if (query.length < 2) {
+                        suggestions.innerHTML = "";
+                        return;
+                    }
+
+                    const response = await fetch(
+                        `/Movies/Suggestions?query=${encodeURIComponent(query)}`
+                    );
+
+                    const movies = await response.json();
+
+                    suggestions.innerHTML = "";
+
+                    movies.forEach(movie => {
+                        const item = document.createElement("div");
+
+                        item.innerHTML = `
+                            <img src="https://image.tmdb.org/t/p/w92${movie.posterPath || ''}"
+                                 width="40" />
+                            <span>${movie.title}</span>
+                        `;
+
+                        item.style.display = "flex";
+                        item.style.alignItems = "center";
+                        item.style.gap = "10px";
+                        item.style.padding = "8px";
+                        item.style.cursor = "pointer";
+
+                        item.addEventListener("click", function () {
+                            searchInput.value = movie.title;
+                            suggestions.innerHTML = "";
+                            searchInput.form.submit();
+                        });
+
+                        suggestions.appendChild(item);
+                    });
+                });
+        </script>
+    }
+    @if (ViewBag.TotalPages != null)
+    {
+        <div>
+            @if (ViewBag.CurrentPage > 1)
+            {
+                <a asp-controller="Movies"
+                   asp-action="Genre"
+                   asp-route-genreId="@ViewBag.SelectedGenreId"
+                   asp-route-page="@(ViewBag.CurrentPage - 1)">
+                    Previous
+                </a>
+            }
+
+            <span> Page @ViewBag.CurrentPage of @ViewBag.TotalPages </span>
+
+            @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+            {
+                <a asp-controller="Movies"
+                   asp-action="Genre"
+                   asp-route-genreId="@ViewBag.SelectedGenreId"
+                   asp-route-page="@(ViewBag.CurrentPage + 1)">
+                    Next
+                </a>
+            }
+        </div>
+    }
+
+</div>
