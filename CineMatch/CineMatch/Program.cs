@@ -1,7 +1,11 @@
+using CineMatch.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient<TMDBService>();
+
+builder.Services.AddScoped<RecommendationService>();
 
 var app = builder.Build();
 
