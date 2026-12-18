@@ -2,7 +2,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-
+builder.Services.AddSingleton<CineMatch.Services.MovieStack>();
+builder.Services.AddSingleton<CineMatch.Services.MovieSorting>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
