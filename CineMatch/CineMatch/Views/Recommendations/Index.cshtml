@@ -1,0 +1,22 @@
+﻿@model List<CineMatch.Models.Movie>
+
+<h2>Movie Recommendations</h2>
+
+<p>Movies sorted by highest rating:</p>
+
+<table class="table">
+    <tr>
+        <th>Movie Title</th>
+        <th>Genre</th>
+        <th>Rating</th>
+    </tr>
+
+    @foreach (var movie in Model)
+    {
+        <tr>
+            <td>@movie.Title</td>
+            <td>@movie.Genre</td>
+            <td>@movie.Rating</td>
+        </tr>
+    }
+</table>

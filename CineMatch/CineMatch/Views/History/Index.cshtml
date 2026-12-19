@@ -1,0 +1,39 @@
+﻿@model List<CineMatch.Models.Movie>
+
+<h2>Recently Viewed Movies</h2>
+
+<p>
+    <a asp-controller="History" asp-action="AddSample">
+        Add Sample Movies
+    </a>
+</p>
+
+<p>
+    <a asp-controller="History" asp-action="RemoveLatest">
+        Remove Latest Movie
+    </a>
+</p>
+
+@if (Model.Count == 0)
+{
+    <p>No recently viewed movies yet.</p>
+}
+else
+{
+    <table class="table">
+        <tr>
+            <th>Movie Title</th>
+            <th>Genre</th>
+            <th>Rating</th>
+        </tr>
+
+        @foreach (var movie in Model)
+        {
+            <tr>
+                <td>@movie.Title</td>
+                <td>@movie.Genre</td>
+                <td>@movie.Rating</td>
+            </tr>
+        }
+    </table>
+}
