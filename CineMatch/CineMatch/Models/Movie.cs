@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -36,3 +37,4 @@ namespace CineMatch.Models
         public string Description { get; set; } = string.Empty;
     }
 }
+
