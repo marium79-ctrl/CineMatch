@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
 namespace CineMatch.Models
@@ -26,5 +26,13 @@ namespace CineMatch.Models
 
         [JsonPropertyName("original_language")]
         public string OriginalLanguage { get; set; } = string.Empty;
+
+        public string Genre { get; set; } = string.Empty;
+
+        public double Rating { get; set; }
+
+        public string PosterUrl { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
     }
 }

@@ -1,0 +1,71 @@
+﻿@model CineMatch.Models.GenrePreference
+
+@{
+    ViewData["Title"] = "Genre Preferences";
+}
+
+<div class="container mt-5">
+
+    <h1 class="text-center mb-3">Choose Your Favourite Genres</h1>
+
+    <p class="text-center text-muted mb-4">
+        Select the movie genres you enjoy watching.
+    </p>
+
+    <div class="card shadow p-4 mx-auto" style="max-width: 650px;">
+
+        <form asp-controller="GenrePreference"
+              asp-action="Save"
+              method="post">
+
+            <h4 class="mb-3">Available Genres</h4>
+
+            @foreach (var genre in Model.AvailableGenres)
+            {
+                <div class="form-check mb-3">
+
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="selectedGenres"
+                           value="@genre"
+                           id="@genre"
+                           checked="@Model.SelectedGenres.Contains(genre)" />
+
+                    <label class="form-check-label" for="@genre">
+                        @genre
+                    </label>
+
+                </div>
+            }
+
+            <button type="submit" class="btn btn-primary w-100 mt-3">
+                Save Preferences
+            </button>
+
+        </form>
+
+        <hr />
+
+        <h4>Your Selected Genres</h4>
+
+        @if (Model.SelectedGenres.Count > 0)
+        {
+            <div class="mt-3">
+                @foreach (var genre in Model.SelectedGenres)
+                {
+                    <span class="badge bg-success me-2 mb-2 p-2">
+                        @genre
+                    </span>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-muted">
+                You have not selected any genres yet.
+            </p>
+        }
+
+    </div>
+
+</div>

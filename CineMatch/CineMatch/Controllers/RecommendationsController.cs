@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using CineMatch.Models;
 using CineMatch.Services;
@@ -10,13 +10,16 @@ namespace CineMatch.Controllers
     {
         private readonly TMDBService _tmdbService;
         private readonly RecommendationService _recommendationService;
+        private readonly MovieSorting _movieSorting;
 
         public RecommendationsController(
             TMDBService tmdbService,
-            RecommendationService recommendationService)
+            RecommendationService recommendationService,
+            MovieSorting movieSorting)
         {
             _tmdbService = tmdbService;
             _recommendationService = recommendationService;
+            _movieSorting = movieSorting;
         }
 
         [HttpGet]
@@ -38,13 +41,15 @@ namespace CineMatch.Controllers
         public async Task<IActionResult> Index(RecommendationViewModel preferences)
         {
             var movies = await _tmdbService.GetPopularMoviesAsync();
-
             var genres = await _tmdbService.GetMovieGenresAsync();
 
             preferences.Genres = genres;
 
             preferences.RecommendedMovies =
                 _recommendationService.GetRecommendations(movies, preferences);
+
+            preferences.RecommendedMovies =
+                _movieSorting.SortByRating(preferences.RecommendedMovies);
 
             ViewBag.Languages = GetLanguages();
 
@@ -55,15 +60,9 @@ namespace CineMatch.Controllers
         {
             return new List<string>
             {
-                "en",
-                "hi",
-                "ur",
-                "fr",
-                "es",
-                "ko",
-                "ja",
-                "zh"
+                "en", "hi", "ur", "fr",
+                "es", "ko", "ja", "zh"
             };
         }
     }
-}
+
