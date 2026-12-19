@@ -1,3 +1,4 @@
+
 using CineMatch.Models;
 using CineMatch.Services;
 using CineMatch.Data;
@@ -6,24 +7,40 @@ using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services
 builder.Services.AddControllersWithViews();
+
+// Authentication and Identity
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Movie Search and TMDB
 builder.Services.AddHttpClient<TMDBService>();
 builder.Services.AddTransient<MovieSearch>();
+
+// Anabiya's Recommendation Services
+builder.Services.AddScoped<RecommendationService>();
+
+// Areeha's Recommendation Sorting Services
+builder.Services.AddSingleton<MovieStack>();
+builder.Services.AddSingleton<MovieSorting>();
+
+// Anoosha's Watch Later and Genre Preference
+builder.Services.AddSingleton<WatchLaterLinkedList>();
+builder.Services.AddSingleton<GenrePreference>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -40,5 +57,5 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
 app.Run();
+
