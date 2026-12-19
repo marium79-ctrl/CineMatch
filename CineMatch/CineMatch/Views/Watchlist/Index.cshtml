@@ -1,0 +1,177 @@
+﻿@model IEnumerable<CineMatch.Models.Movie>
+
+@{
+    ViewData["Title"] = "My Watch Later";
+}
+
+<div class="container mt-5">
+
+    <h1 class="text-center mb-4">My Watch Later</h1>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+
+    <p class="text-center text-muted">
+        Keep track of the movies you want to watch.
+    </p>
+
+    <!-- Add Movie Form -->
+    <div class="card shadow-sm p-4 mb-5">
+
+        <h3 class="mb-3">Add a Movie</h3>
+
+        <form asp-controller="Watchlist"
+              asp-action="Add"
+              method="post">
+
+            <div class="mb-3">
+                <label class="form-label">Movie ID</label>
+                <input type="number"
+                       name="Id"
+                       class="form-control"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Movie Title</label>
+                <input type="text"
+                       name="Title"
+                       class="form-control"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Genre</label>
+                <input type="text"
+                       name="Genre"
+                       class="form-control"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Rating</label>
+                <input type="number"
+                       name="Rating"
+                       class="form-control"
+                       min="0"
+                       max="10"
+                       step="0.1"
+                       required />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Poster URL</label>
+                <input type="text"
+                       name="PosterUrl"
+                       class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Description</label>
+                <textarea name="Description"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Add to Watch Later
+            </button>
+
+        </form>
+    </div>
+
+    <!-- Display Movies -->
+    <h3 class="mb-3">Saved Movies</h3>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row">
+
+            @foreach (var movie in Model)
+            {
+                <div class="col-md-4 mb-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        @if (!string.IsNullOrEmpty(movie.PosterUrl))
+                        {
+                            <img src="@movie.PosterUrl"
+                                 class="card-img-top"
+                                 alt="@movie.Title"
+                                 style="height:250px; object-fit:cover;" />
+                        }
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">
+                                @movie.Title
+                            </h5>
+
+                            <p>
+                                <strong>ID:</strong> @movie.Id
+                            </p>
+
+                            <p>
+                                <strong>Genre:</strong> @movie.Genre
+                            </p>
+
+                            <p>
+                                <strong>Rating:</strong> @movie.Rating / 10
+                            </p>
+
+                            <p class="card-text">
+                                @movie.Description
+                            </p>
+
+                            <form asp-controller="Watchlist"
+                                  asp-action="Remove"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@movie.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Remove
+                                </button>
+
+                            </form>
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Your Watch Later list is empty. Add your first movie!
+        </div>
+    }
+
+</div>
