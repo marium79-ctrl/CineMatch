@@ -1,33 +1,68 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using CineMatch.Models;
 using CineMatch.Services;
-using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc;
 
-namespace CineMatch_Areeha.Controllers
+namespace CineMatch.Controllers
 {
     public class RecommendationsController : Controller
     {
-        private MovieSorting _movieSorting;
+        private readonly TMDBService _tmdbService;
+        private readonly RecommendationService _recommendationService;
+        private readonly MovieSorting _movieSorting;
 
-        public RecommendationsController(MovieSorting movieSorting)
+        public RecommendationsController(
+            TMDBService tmdbService,
+            RecommendationService recommendationService,
+            MovieSorting movieSorting)
         {
+            _tmdbService = tmdbService;
+            _recommendationService = recommendationService;
             _movieSorting = movieSorting;
         }
-        // Display moovies sorted by rating
-        public IActionResult Index()
+
+        [HttpGet]
+        public async Task<IActionResult> Index()
         {
-            List<Movie> movies = new List<Movie>
+            var genres = await _tmdbService.GetMovieGenresAsync();
+
+            var model = new RecommendationViewModel
             {
-                new Movie { Title = "Inception", Genre = "Sci-Fi", Rating = 8.8 },
-                new Movie { Title = "Interstellar", Genre = "Sci-Fi", Rating = 8.7 },
-                new Movie { Title = "Titanic", Genre = "Romance", Rating = 7.9 },
-                new Movie { Title = "The Dark Knight", Genre = "Action", Rating = 9.0 }
+                Genres = genres
             };
 
-            List<Movie> sortedMovies =
-                _movieSorting.SortByRating(movies);
+            ViewBag.Languages = GetLanguages();
 
-            return View(sortedMovies);
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Index(RecommendationViewModel preferences)
+        {
+            var movies = await _tmdbService.GetPopularMoviesAsync();
+            var genres = await _tmdbService.GetMovieGenresAsync();
+
+            preferences.Genres = genres;
+
+            preferences.RecommendedMovies =
+                _recommendationService.GetRecommendations(movies, preferences);
+
+            preferences.RecommendedMovies =
+                _movieSorting.SortByRating(preferences.RecommendedMovies);
+
+            ViewBag.Languages = GetLanguages();
+
+            return View(preferences);
+        }
+
+        private List<string> GetLanguages()
+        {
+            return new List<string>
+            {
+                "en", "hi", "ur", "fr",
+                "es", "ko", "ja", "zh"
+            };
         }
     }
-}
+

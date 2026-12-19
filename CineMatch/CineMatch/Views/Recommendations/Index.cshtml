@@ -1,22 +1,119 @@
-﻿@model List<CineMatch.Models.Movie>
+@model CineMatch.Models.RecommendationViewModel
 
-<h2>Movie Recommendations</h2>
+@{
+    ViewData["Title"] = "Movie Recommendations";
+}
 
-<p>Movies sorted by highest rating:</p>
+<div class="container mt-5">
 
-<table class="table">
-    <tr>
-        <th>Movie Title</th>
-        <th>Genre</th>
-        <th>Rating</th>
-    </tr>
+    <div class="text-center mb-4">
+        <h1>Find Your Perfect Movie</h1>
+        <p>Select your preferences and discover movies you'll love!</p>
+    </div>
 
-    @foreach (var movie in Model)
+    <div class="card shadow p-4 mb-5">
+
+        <form asp-controller="Recommendations" asp-action="Index" method="post">
+
+            <div class="mb-3">
+                <label class="form-label">Select Genre</label>
+
+                <select asp-for="SelectedGenreId" class="form-select">
+                    <option value="0">All Genres</option>
+
+                    @foreach (var genre in Model.Genres)
+                    {
+                        <option value="@genre.Id">@genre.Name</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Select Language</label>
+
+                <select asp-for="SelectedLanguage" class="form-select">
+                    <option value="">All Languages</option>
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="ur">Urdu</option>
+                    <option value="fr">French</option>
+                    <option value="es">Spanish</option>
+                    <option value="ko">Korean</option>
+                    <option value="ja">Japanese</option>
+                    <option value="zh">Chinese</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">
+                    Minimum Rating: <span id="ratingValue">0</span>
+                </label>
+
+                <input asp-for="MinimumRating"
+                       type="range"
+                       min="0"
+                       max="10"
+                       step="0.5"
+                       class="form-range"
+                       id="ratingSlider"
+                       oninput="document.getElementById('ratingValue').innerText = this.value" />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">
+                Recommend Movies
+            </button>
+
+        </form>
+
+    </div>
+
+    @if (Model.RecommendedMovies != null && Model.RecommendedMovies.Any())
     {
-        <tr>
-            <td>@movie.Title</td>
-            <td>@movie.Genre</td>
-            <td>@movie.Rating</td>
-        </tr>
+        <h2 class="mb-4">Recommended Movies</h2>
+
+        <div class="row">
+
+            @foreach (var movie in Model.RecommendedMovies)
+            {
+                <div class="col-md-4 col-lg-3 mb-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        @if (!string.IsNullOrEmpty(movie.PosterPath))
+                        {
+                            <img src="https://image.tmdb.org/t/p/w500/@movie.PosterPath"
+                                 class="card-img-top"
+                                 alt="@movie.Title"
+                                 style="height:350px; object-fit:cover;" />
+                        }
+
+                        <div class="card-body">
+
+                            <h5 class="card-title">@movie.Title</h5>
+
+                            <p class="text-warning">
+                                ★ @movie.VoteAverage.ToString("0.0") / 10
+                            </p>
+
+                            <p class="card-text">
+                                @movie.Overview
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
     }
-</table>
+    else if (Context.Request.Method == "POST")
+    {
+        <div class="alert alert-info text-center">
+            No movies found matching your selected preferences.
+            Try changing your filters!
+        </div>
+    }
+
+</div>
