@@ -1,9 +1,13 @@
+using CineMatch.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<CineMatch.Services.MovieStack>();
 builder.Services.AddSingleton<CineMatch.Services.MovieSorting>();
+
+builder.Services.AddSingleton<WatchLaterLinkedList>();
+builder.Services.AddSingleton<GenrePreference>();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
